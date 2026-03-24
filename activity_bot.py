@@ -48,26 +48,27 @@ IS_LINUX   = PLATFORM.startswith("linux")
 
 # ── Target URLs ────────────────────────────────
 TARGET_URLS = [
-    "https://local-admin.yardsignplus.com/",
-    "https://local.yardsignplus.com/sign-riders/shop/yard-sign/SR00137",
-    "https://local-admin.yardsignplus.com/warehouse/queue/printer/P1",
-    "http://localhost/phpmyadmin/index.php?route=/&db=ysp_local&table=daily_cogs_report",
-    "https://dev2-admin.yardsignplus.com/orders",
-    "https://dev2-admin.yardsignplus.com/orders/2603595878/overview",
+    "http://local.sportsgearswag.com/training",
+    "http://local.sportsgearswag.com/order-sample",
+    "http://local.sportsgearswag.com/training/shop/tank-top/1516/custom-solid-stripe-everyday-adult-youth-unisex-tank-top",
+    "http://local.sportsgearswag.com/cart",
+    "http://local.sportsgearswag.com/hockey/shop?type%5B%5D=JERSEY",
+    "https://dev1.sportsgearswag.com/baseball/shop/jersey/37/custom-u-shape-bottom-stripe-adult-youth-unisex-baseball-jersey",
+    "https://dev1.sportsgearswag.com/baseball",
 ]
 
 # ── IDE / Folder Config ────────────────────────
 _MAC_ANTIGRAVITY = "/Applications/Antigravity.app"
 _MAC_VSCODE      = "/Applications/Visual Studio Code.app"
-_MAC_FOLDER      = "/Users/apple/Sites/yardsignplus"
+_MAC_FOLDER      = "/usr/local/sites/sportsgearswag"
 
 _WIN_ANTIGRAVITY = r"C:\Program Files\Antigravity\Antigravity.exe"
 _WIN_VSCODE      = r"C:\Program Files\Microsoft VS Code\Code.exe"
-_WIN_FOLDER      = r"E:\yardsignplus"
+_WIN_FOLDER      = r"E:\sportsgearswag"
 
 _LIN_ANTIGRAVITY = "/usr/local/bin/antigravity"
 _LIN_VSCODE      = "/usr/bin/code"
-_LIN_FOLDER      = "/var/www/html/yardsignplus"
+_LIN_FOLDER      = "/var/www/html/sportsgearswag"
 
 IDE_OPEN_INTERVAL = 30
 
@@ -344,8 +345,7 @@ def detect_ide():
             return ("antigravity", ["open", "-a", "Antigravity"])
         elif os.path.isdir(_MAC_VSCODE):
             print("  IDE Detect -> VS Code (macOS)")
-            return ("vscode", ["open", "-a", "Visual Studio Code"])
-
+            return ("vscode", ["code"])
     elif IS_WINDOWS:
         if os.path.isfile(_WIN_ANTIGRAVITY):
             print("  IDE Detect -> Antigravity (Windows)")
@@ -484,26 +484,24 @@ def get_random_file_from_folder(folder):
 def open_file_with_ide(filepath):
     if IDE_CMD is None:
         return
+
     try:
         if IDE_NAME == "vscode":
-            cmd = IDE_CMD + ["--reuse-window", filepath]
+            cmd = ["code", "--reuse-window", filepath]  # ✅ FIXED
         else:
             cmd = IDE_CMD + [filepath]
 
-        if IS_WINDOWS:
-            import subprocess as _sp
-            _sp.Popen(cmd, shell=False,
-                      creationflags=_sp.CREATE_NO_WINDOW if hasattr(_sp, "CREATE_NO_WINDOW") else 0)
-        else:
-            subprocess.Popen(cmd)
+        print("Launching:", cmd)
+        subprocess.Popen(cmd)  # ✅ only once
 
         print(f"  {IDE_NAME.capitalize()} -> Opened: {os.path.basename(filepath)}")
-    except FileNotFoundError as e:
-        print(f"  IDE -> Launch failed ({e}). Check IDE path in config.")
+
     except Exception as e:
+        print(f"  IDE ERROR: {e}")
         print(f"  IDE -> Error: {e}")
 
 def ide_loop():
+    print("[IDE LOOP RUNNING]")
     if IDE_NAME is None:
         print("[IDE LOOP] No IDE detected — disabled.")
         return
